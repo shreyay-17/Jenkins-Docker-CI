@@ -2,8 +2,10 @@ pipeline {
     agent any
 
     environment {
-        REGISTRY = "localhost:5000"
-        IMAGE_NAME = "abh-app"
+        REGISTRY   = 'localhost:5000'
+        IMAGE_NAME = 'abh-app'
+        PYTHON_EXE = 'C:\\Users\\STUDENT\\AppData\\Local\\Programs\\Python\\Python313\\python.exe'
+        DOCKER_EXE = 'C:\\Program Files\\Docker\\Docker\\resources\\bin\\docker.exe'
     }
 
     stages {
@@ -15,20 +17,19 @@ pipeline {
 
         stage('2. Application Build & Test') {
             steps {
-                bat 'C:\\Users\\STUDENT\\AppData\\Local\\Programs\\Python\\Python313\\python.exe app.py'
+                bat "\"${PYTHON_EXE}\" app.py"
             }
         }
 
         stage('3. Build & Tag Docker Image') {
             steps {
-                bat "C:\\Program Files\\Docker\\Docker\\resources\\bin\\docker.exe build -t ${REGISTRY}/${IMAGE_NAME}:${BUILD_NUMBER} ."
+                bat "\"${DOCKER_EXE}\" build -t ${REGISTRY}/${IMAGE_NAME}:${BUILD_NUMBER} ."
             }
         }
 
         stage('4. Push Image to Registry') {
             steps {
-                bat "C:\\Program Files\\Docker\\Docker\\resources\\bin\\docker.exe push ${REGISTRY}/${IMAGE_NAME}:${BUILD_NUMBER}"
-               
+                bat "\"${DOCKER_EXE}\" push ${REGISTRY}/${IMAGE_NAME}:${BUILD_NUMBER}"
             }
         }
     }
@@ -36,6 +37,9 @@ pipeline {
     post {
         success {
             echo "Pipeline succeeded! Image ${REGISTRY}/${IMAGE_NAME}:${BUILD_NUMBER} is available locally and in the registry."
+        }
+        failure {
+            echo "Pipeline failed on build #${BUILD_NUMBER}. Check the console output above."
         }
     }
 }
